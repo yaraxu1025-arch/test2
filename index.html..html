@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C*O 内容增长行动方案 - 旗舰视觉版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #FF5500;
+            --primary-glow: rgba(255, 85, 0, 0.6);
+            --bg-dark: #050506;
+            --surface: #121214;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Noto Sans SC', sans-serif;
+            margin: 0;
+            padding: 60px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 80px;
+        }
+
+        /* 基础幻灯片容器 */
+        .slide {
+            width: 1120px;
+            height: 630px;
+            background: var(--bg-dark);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 50px 70px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+        }
+
+        /* 背景科技纹理 */
+        .slide::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(var(--border-glass) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            opacity: 0.3;
+        }
+
+        /* 封面特有：巨型背景文字 */
+        .bg-text-giant {
+            position: absolute;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 350px;
+            font-weight: 900;
+            line-height: 0.8;
+            color: rgba(255, 85, 0, 0.04);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        /* 文字样式优化 */
+        .title-huge {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 96px;
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            background: linear-gradient(135deg, #FF5500 0%, #FFFFFF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 10px 30px rgba(255, 85, 0, 0.4));
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 50px;
+            z-index: 10;
+        }
+
+        .page-num {
+            font-family: 'Montserrat';
+            background: var(--primary);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 900;
+            color: #000;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        /* 图形化卡片 - 深度版 */
+        .feature-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 32px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            background: rgba(255, 85, 0, 0.05);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        /* 阶段进度条 */
+        .roadmap-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 60px;
+            position: relative;
+        }
+        .line-segment {
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--border-glass) 100%);
+            flex-grow: 1;
+        }
+
+        /* 重点任务卡片排版 */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 24px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        /* 动画关键帧 */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 0.4; }
+        }
+        .pulse-anim { animation: pulse 4s infinite ease-in-out; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .float-anim { animation: float 6s infinite ease-in-out; }
+    </style>
+</head>
+<body>
+
+    <!-- SLIDE 1: COVER (MODERN ART STYLE RECONSTRUCTION) -->
+    <div class="slide flex flex-row items-center justify-between px-20">
+        <!-- Background Art Elements -->
+        <div class="bg-text-giant">GROWTH</div>
+        <div class="glow-orb pulse-anim" style="width:600px; height:600px; background:var(--primary); top:50%; left:50%; margin-top:-300px; margin-left:-300px; opacity:0.15;"></div>
+        
+        <!-- Left Content -->
+        <div class="z-10 max-w-2xl">
+            <div class="mb-6 flex items-center gap-3">
+                <span class="w-12 h-1 bg-primary"></span>
+                <span class="text-primary font-black tracking-widest text-sm uppercase">Initial Concept Plan</span>
+            </div>
+            <h1 class="title-huge mb-4">C*O 内容<br><span class="text-white">增长行动方案</span></h1>
+            <p class="text-gray-400 text-xl font-light tracking-[0.2em] mt-8 max-w-md">
+                基于深度洞察的 C*O 品牌心智构建与全链路业务线索闭环系统。
+            </p>
+            
+            <div class="mt-16 flex items-center gap-6">
+                <div class="px-6 py-3 bg-primary text-black font-black text-sm rounded-full shadow-[0_15px_30px_rgba(255,85,0,0.3)]">
+                    TUYA SMART
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Visual Element -->
+        <div class="z-10 relative float-anim">
+            <div class="w-80 h-80 border-4 border-primary rounded-full relative flex items-center justify-center">
+                <div class="absolute inset-0 border border-white/20 rounded-full animate-ping" style="animation-duration: 3s;"></div>
+                <div class="text-center">
+                    <p class="text-6xl font-black text-white italic">01</p>
+                    <p class="text-primary font-bold text-xs uppercase tracking-tighter mt-2">The First Edition</p>
+                </div>
+                <!-- Orbiting Dots -->
+                <div class="absolute w-4 h-4 bg-primary rounded-full top-0 left-1/2 -translate-x-1/2 -mt-2"></div>
+                <div class="absolute w-3 h-3 bg-white rounded-full bottom-10 right-0"></div>
+            </div>
+            <!-- Decorative Line -->
+            <div class="absolute top-1/2 left-full w-40 h-[1px] bg-gradient-to-r from-primary to-transparent -translate-y-1/2"></div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: BACKGROUND & INSIGHT -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">01</span>
+            <span class="page-title">项目背景 / STRATEGIC BACKGROUND</span>
+        </div>
+        <div class="grid grid-cols-12 gap-8 items-center h-full pb-10">
+            <div class="col-span-7 space-y-6">
+                <div class="feature-card border-l-4 border-l-primary">
+                    <h3 class="text-primary text-xl font-bold mb-4 flex items-center gap-3">
+                        <i class="fa-solid fa-triangle-exclamation"></i> 核心痛点
+                    </h3>
+                    <p class="text-gray-200 text-lg leading-relaxed font-light">传统内容分发难以触达真正具有决策权的 C*O 人群。我们需要从“流量思维”转向“价值心智思维”，建立深度连接。</p>
+                </div>
+                <div class="feature-card bg-primary/5 border border-primary/20">
+                    <h3 class="text-primary text-xl font-bold mb-4">增长愿景</h3>
+                    <p class="text-white italic text-lg font-medium">“通过内容作为社交货币，以业务洞察作为话语权，构建全链路增长机制。”</p>
+                </div>
+            </div>
+            <div class="col-span-5 relative">
+                <div class="absolute inset-0 bg-primary/30 blur-[120px] pulse-anim"></div>
+                <div class="relative z-10 p-10 border border-primary/30 bg-black/60 rounded-3xl text-center shadow-2xl">
+                    <svg class="mx-auto mb-6" width="100" height="100" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#FF5500" stroke-width="2" stroke-dasharray="210 300"/>
+                        <path d="M35 50 L45 60 L65 40" stroke="#FF5500" stroke-width="6" fill="none" stroke-linecap="round"/>
+                    </svg>
+                    <p class="text-primary font-black text-2xl tracking-tighter uppercase">CORE MODEL</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: TARGETS -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">02</span>
+            <span class="page-title">三大目标 / KEY OBJECTIVES</span>
+        </div>
+        <div class="grid grid-cols-3 gap-8 mt-6">
+            <div class="feature-card group bg-primary/5 hover:border-primary">
+                <div class="text-primary text-6xl mb-8 group-hover:scale-110 transition-transform"><i class="fa-solid fa-crown"></i></div>
+                <h3 class="text-2xl font-bold mb-4 text-white">品牌心智</h3>
+                <p class="text-gray-300 leading-relaxed text-sm">让关键决策人不仅“看见”涂鸦，更能“理解”涂鸦在全球智能化浪潮中的核心枢纽地位。</p>
+                <div class="mt-8 h-1 w-full bg-primary/20">
+                    <div class="h-full w-0 group-hover:w-full bg-primary transition-all duration-700"></div>
+                </div>
+            </div>
+            <div class="feature-card group bg-primary/5 hover:border-primary">
+                <div class="text-primary text-6xl mb-8 group-hover:scale-110 transition-transform"><i class="fa-solid fa-microphone-lines"></i></div>
+                <h3 class="text-2xl font-bold mb-4 text-white">内容高地</h3>
+                <p class="text-gray-300 leading-relaxed text-sm">沉淀一系列具备行业高度的访谈与洞察报告，形成可被反复引用的“数字化转型”内容资产库。</p>
+                <div class="mt-8 h-1 w-full bg-primary/20">
+                    <div class="h-full w-0 group-hover:w-full bg-primary transition-all duration-700"></div>
+                </div>
+            </div>
+            <div class="feature-card group bg-primary/5 hover:border-primary">
+                <div class="text-primary text-6xl mb-8 group-hover:scale-110 transition-transform"><i class="fa-solid fa-rocket"></i></div>
+                <h3 class="text-2xl font-bold mb-4 text-white">线索驱动</h3>
+                <p class="text-gray-300 leading-relaxed text-sm">通过内容与业务信息的强联动，为销售团队提供更具深度的沟通敲门砖，提升线索质量。</p>
+                <div class="mt-8 h-1 w-full bg-primary/20">
+                    <div class="h-full w-0 group-hover:w-full bg-primary transition-all duration-700"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: THE LOOP -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">03</span>
+            <span class="page-title">系统闭环 / DYNAMIC LOOP</span>
+        </div>
+        <div class="relative flex-grow flex items-center justify-center">
+            <div class="absolute w-[600px] h-[600px] border border-primary/10 rounded-full"></div>
+            <div class="grid grid-cols-3 w-full items-center z-10">
+                <div class="flex flex-col gap-12 items-end">
+                    <div class="feature-card w-64 text-right border-r-4 border-r-primary">
+                        <p class="text-primary font-black mb-1">输入 A</p>
+                        <h4 class="font-bold text-lg text-white">线下交流输入</h4>
+                    </div>
+                    <div class="feature-card w-64 text-right border-r-4 border-r-primary">
+                        <p class="text-primary font-black mb-1">输入 B</p>
+                        <h4 class="font-bold text-lg text-white">内部业务洞察</h4>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div class="w-36 h-36 rounded-full border-2 border-primary flex items-center justify-center shadow-[0_0_40px_var(--primary-glow)]">
+                        <i class="fa-solid fa-rotate text-4xl text-primary animate-spin" style="animation-duration: 8s;"></i>
+                    </div>
+                    <div class="mt-6 bg-primary px-6 py-2 rounded-full font-black text-black text-sm">内容增长引擎</div>
+                </div>
+                <div class="flex flex-col items-start">
+                    <div class="feature-card w-64 border-l-4 border-l-primary">
+                        <p class="text-primary font-black mb-1">内容输出</p>
+                        <h4 class="font-bold text-lg text-white">视频 & 博客</h4>
+                    </div>
+                    <div class="mt-12 ml-8 flex items-center gap-4">
+                        <span class="font-black text-lg text-white">转化与品牌留存</span>
+                        <i class="fa-solid fa-arrow-right text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: MODULES -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">04</span>
+            <span class="page-title">执行模块 / EXECUTION MODULES</span>
+        </div>
+        <div class="grid grid-cols-3 gap-6 h-full pb-10">
+            <!-- Glass Cards -->
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 hover:border-primary transition-all group">
+                <p class="text-5xl font-black text-white/5 mb-4 group-hover:text-primary/20">01</p>
+                <h3 class="text-primary font-black text-xl mb-6">内容输出：影响力</h3>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li>视频专访与短内容分发</li>
+                    <li>针对 C*O 的深度观察博客</li>
+                    <li>建立持续输出的专栏资产</li>
+                </ul>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 hover:border-primary transition-all group">
+                <p class="text-5xl font-black text-white/5 mb-4 group-hover:text-primary/20">02</p>
+                <h3 class="text-primary font-black text-xl mb-6">线下活动：真实性</h3>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li>面对面深度提问与记录</li>
+                    <li>优化选题方向与嘉宾画像</li>
+                    <li>沉淀行业一手市场情报</li>
+                </ul>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-3xl p-8 hover:border-primary transition-all group">
+                <p class="text-5xl font-black text-white/5 mb-4 group-hover:text-primary/20">03</p>
+                <h3 class="text-primary font-black text-xl mb-6">内部业务：贴地性</h3>
+                <ul class="space-y-3 text-gray-400 text-sm">
+                    <li>旁听品牌增长与销售例会</li>
+                    <li>提取售前场景中的真实案例</li>
+                    <li>确保内容具备实战话语权</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: ROADMAP -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">05</span>
+            <span class="page-title">执行路线 / STRATEGIC ROADMAP</span>
+        </div>
+        <div class="roadmap-line">
+            <div class="flex flex-col items-center">
+                <div class="w-6 h-6 bg-primary rounded-full border-4 border-black z-10 shadow-[0_0_20px_var(--primary)]"></div>
+                <div class="mt-6 text-center w-64 bg-white/5 p-6 rounded-2xl">
+                    <p class="text-primary font-bold text-xs mb-2">STAGE 01</p>
+                    <h4 class="font-bold text-white mb-2">框架搭建</h4>
+                    <p class="text-[10px] text-gray-500">0 - 2 周 / 机制与选题库建立</p>
+                </div>
+            </div>
+            <div class="line-segment"></div>
+            <div class="flex flex-col items-center">
+                <div class="w-6 h-6 bg-primary rounded-full border-4 border-black z-10"></div>
+                <div class="mt-6 text-center w-64 bg-white/5 p-6 rounded-2xl">
+                    <p class="text-primary font-bold text-xs mb-2">STAGE 02</p>
+                    <h4 class="font-bold text-white mb-2">稳定产出</h4>
+                    <p class="text-[10px] text-gray-500">1 - 2 个月 / 多渠道常态化分发</p>
+                </div>
+            </div>
+            <div class="line-segment" style="opacity: 0.2;"></div>
+            <div class="flex flex-col items-center opacity-30">
+                <div class="w-6 h-6 bg-gray-700 rounded-full border-4 border-black z-10"></div>
+                <div class="mt-6 text-center w-64 p-6">
+                    <p class="text-gray-500 font-bold text-xs mb-2">STAGE 03</p>
+                    <h4 class="font-bold text-gray-500 mb-2">价值转化</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: NEXT 2 WEEKS -->
+    <div class="slide">
+        <div class="page-header">
+            <span class="page-num">06</span>
+            <span class="page-title">近两周任务 / IMMEDIATE FOCUS</span>
+        </div>
+        <div class="task-grid mt-4">
+            <div class="task-item">
+                <span class="text-4xl font-black text-primary/20 mr-8">01</span>
+                <div>
+                    <h4 class="font-bold mb-1 text-white text-lg">定位与选题</h4>
+                    <p class="text-xs text-gray-400">输出 C*O 画像并建立首批 20+ 核心议题选题池。</p>
+                </div>
+            </div>
+            <div class="task-item">
+                <span class="text-4xl font-black text-primary/20 mr-8">02</span>
+                <div>
+                    <h4 class="font-bold mb-1 text-white text-lg">机制入驻</h4>
+                    <p class="text-xs text-gray-400">落实线下活动采集表，确定旁听品牌会议的时间表。</p>
+                </div>
+            </div>
+            <div class="task-item">
+                <span class="text-4xl font-black text-primary/20 mr-8">03</span>
+                <div>
+                    <h4 class="font-bold mb-1 text-white text-lg">话语权对齐</h4>
+                    <p class="text-xs text-gray-400">完成第一版针对高管决策逻辑的访谈提纲库。</p>
+                </div>
+            </div>
+            <div class="task-item">
+                <span class="text-4xl font-black text-primary/20 mr-8">04</span>
+                <div>
+                    <h4 class="font-bold mb-1 text-white text-lg">MVP 产出</h4>
+                    <p class="text-xs text-gray-400">输出 1 个视频脚本框架 + 1 篇样片博客大纲。</p>
+                </div>
+            </div>
+        </div>
+        <div class="mt-12 p-8 bg-primary/10 rounded-2xl border border-primary/30 flex justify-between items-center">
+            <div>
+                <p class="text-primary font-black uppercase text-xs tracking-widest mb-1">Final Delivery</p>
+                <p class="text-white text-2xl font-bold italic">内容增长闭环操作手册 (V1.0 初版)</p>
+            </div>
+            <div class="h-12 w-12 bg-primary rounded-full flex items-center justify-center text-black">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 8: ENDING -->
+    <div class="slide flex flex-col justify-center items-center text-center">
+        <div class="glow-orb" style="width:800px; height:800px; background:var(--primary); opacity:0.1;"></div>
+        <h2 class="text-8xl font-black mb-8 italic tracking-tighter text-white z-10">REDEFINE <span class="text-primary">ECHO</span></h2>
+        <p class="text-xl text-gray-400 max-w-2xl mb-16 font-light z-10">不仅仅是内容，更是建立一种深度的品牌共鸣与业务粘性。</p>
+        <div class="z-10 px-10 py-4 border border-primary/30 rounded-full bg-black/40 backdrop-blur-sm text-sm text-primary font-bold tracking-widest">
+            TUYA SMART CONTENT GROWTH INITIATIVE
+        </div>
+    </div>
+
+</body>
+</html>
